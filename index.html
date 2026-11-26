@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAKS | เสื้อผ้าสีพาสเทล</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- แสงติดตามเมาส์และแสงตอนกด -->
+    <canvas id="light-trail" aria-hidden="true"></canvas>
+
+    <!-- แถบเมนูด้านบน -->
+    <header class="navbar">
+        <a class="brand" href="#" aria-label="LAKS หน้าแรก">
+            <img class="brand-logo" src="laks-brand-logo.png" alt="โลโก้ LAKS"
+                onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+            <span class="logo" hidden>LAKS</span>
+        </a>
+        <div class="nav-links">
+            <a href="#products">คอลเลกชัน</a>
+            <a href="#promo">โปรโมชัน</a>
+            <button id="cart-btn" class="glow-btn">ตะกร้าสินค้า (<span id="cart-count">0</span>)</button>
+            <button id="admin-login-btn" class="glow-btn outline">แอดมิน</button>
+        </div>
+    </header>
+
+    <!-- ส่วนแบนเนอร์หลัก -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>เสื้อคลุมแบรนด์ LAKS</h1>
+        </div>
+    </section>
+
+    <!-- แถบโปรโมชัน -->
+    <section id="promo" class="promo-banner">
+        <div class="promo-box">
+            <h2>โปรพิเศษจาก LAKS</h2>
+            <p>ซื้อเสื้อครบ <strong>2 ตัว</strong> รับฟรียางรัดผมแบรนด์ <strong>LAKS</strong> 1 เส้น และส่งฟรี · ซื้อ 1 ตัวค่าส่งทุกพื้นที่ 19 บาท</p>
+            <div class="gift-preview">
+                <img src="cream-cardigan-pink-heart-laks-embroidery.jpg" alt="ยางมัดผมผ้า LAKS"
+                    onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                <span hidden>รูปยางมัดผม LAKS</span>
+                <small>ของแถมจากทางแบรนด์</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนแสดงสินค้า -->
+    <section id="products" class="products-section">
+        <h2 class="section-title">เสื้อคลุมไหมพรม</h2>
+        <p class="image-help">ใส่สบาย เนื้อผ้าดี สีน่ารักสุดๆ</p>
+        <div id="product-list" class="collection-list">
+            <!-- สินค้าจะถูกโหลดผ่าน JavaScript -->
+        </div>
+    </section>
+
+    <!-- หน้าต่างตะกร้าสินค้า (Modal) -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('cart-modal')">&times;</span>
+            <h2>ตะกร้าสินค้าของคุณ</h2>
+            <div id="cart-items"></div>
+            <div id="promo-status" class="promo-alert"></div>
+            <div class="shipping-summary">
+                <span>ค่าจัดส่ง <small>(ซื้อ 2 ตัวขึ้นไปส่งฟรี)</small></span>
+                <strong><span id="shipping-price">0</span> บาท</strong>
+            </div>
+            <div class="cart-total">
+                <h3>ยอดรวมทั้งหมด: <span id="total-price">0</span> บาท</h3>
+            </div>
+            <form id="checkout-form">
+                <input type="text" id="cust-name" placeholder="ชื่อ-นามสกุล ผู้รับ" required>
+                <input type="text" id="cust-phone" placeholder="เบอร์โทรศัพท์" required>
+                <textarea id="cust-address" placeholder="ที่อยู่สำหรับจัดส่ง" required></textarea>
+                <button type="submit" class="glow-btn primary full-width">ยืนยันการสั่งซื้อ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- หน้าต่างเข้าสู่ระบบแอดมิน (Modal) -->
+    <div id="admin-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('admin-modal')">&times;</span>
+            <div id="login-section">
+                <h2>เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+                <p class="admin-note">เข้าสู่ระบบสำหรับผู้ดูแลร้าน · ข้อมูลจัดเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+                <input type="password" id="admin-pass" placeholder="รหัสผ่านแอดมิน" autocomplete="current-password">
+                <button onclick="loginAdmin()" class="glow-btn primary full-width">เข้าสู่ระบบ</button>
+            </div>
+
+            <div id="dashboard-section" style="display: none;">
+                <h2>ระบบจัดการหลังบ้าน LAKS</h2>
+                <button onclick="logoutAdmin()" class="glow-btn outline small">ออกจากระบบ</button>
+                
+                <div class="admin-tabs">
+                    <button onclick="switchTab('orders-tab')" class="glow-btn small">รายการสั่งซื้อ</button>
+                    <button onclick="switchTab('manage-products-tab')" class="glow-btn small">จัดการสินค้า / เพิ่มแบบใหม่</button>
+                </div>
+
+                <!-- แท็บดูออเดอร์ -->
+                <div id="orders-tab" class="tab-content">
+                    <h3>คำสั่งซื้อทั้งหมด</h3>
+                    <div id="order-list"></div>
+                </div>
+
+                <!-- แท็บจัดการสินค้า -->
+                <div id="manage-products-tab" class="tab-content" style="display: none;">
+                    <h3>เพิ่มสินค้าใหม่</h3>
+                    <form id="add-product-form">
+                        <input type="text" id="new-name" placeholder="ชื่อแบบเสื้อ (เช่น เสื้อคลุมรุ่นพิเศษ)" required>
+                        <input type="number" id="new-price" placeholder="ราคา (บาท)" required>
+                        <input type="text" id="new-colors" placeholder="สีที่มี (คั่นด้วยลูกน้ำ เช่น ดำ, ขาว, เขียว)" required>
+                        <input type="text" id="new-sizes" placeholder="ไซส์ที่มี (คั่นด้วยลูกน้ำ เช่น S, M, L, XL)" value="S, M, L, XL, XXL" required>
+                        <input type="text" id="new-images" placeholder="ชื่อไฟล์รูปแต่ละสี เรียงตามสีที่กรอก (คั่นด้วยลูกน้ำ)" required>
+                        <button type="submit" class="glow-btn primary">เพิ่มสินค้าเข้าร้าน</button>
+                    </form>
+                    <hr>
+                    <h3>รายการสินค้าในร้าน (กดลบได้)</h3>
+                    <div id="admin-product-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 LAKS OFFICIAL. All Rights Reserved.</p>
+        <small>โลโก้แบรนด์: <code>laks-brand-logo.png</code></small>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
